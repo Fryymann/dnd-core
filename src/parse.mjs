@@ -1,9 +1,11 @@
-// DDB character export → {definitions, ddb, checks}.
+// DDB character export → {definitions, ddb, checks, corrections}.
+//   corrections: the approved rules corrections that applied to this character (src/corrections.mjs); [] today.
 //   definitions: rules data by game-data database key, unique by DDB definitionKey, with the raw definition.
 //   ddb:         the `ddb` half of character-build/1 — what this character has, by reference.
 // Field logic ported from toki_sheet/distill.py, including its fixes for DDB's misleading fields
 // (isGranted, spellSlots.available, prepared, magic bonuses in names). See src/checks.mjs.
 import { runChecks } from "./checks.mjs";
+import { applyCorrections } from "./corrections.mjs";
 
 const STAT = { 1: "STR", 2: "DEX", 3: "CON", 4: "INT", 5: "WIS", 6: "CHA" };
 const LONG = { STR: "strength", DEX: "dexterity", CON: "constitution", INT: "intelligence", WIS: "wisdom", CHA: "charisma" };
@@ -315,5 +317,7 @@ export function parseExport(envelope) {
     inspiration: !!c.inspiration,
     concAdvantage: conc ? { componentId: conc.componentId } : null,
   };
-  return { definitions, ddb, checks: runChecks(ddb, c) };
+  // Rules corrections (src/corrections.mjs) fix what D&D Beyond leaves out; the checks look at the export as given.
+  const corrected = applyCorrections(ddb, definitions);
+  return { definitions, ddb: corrected.ddb, checks: runChecks(ddb, c), corrections: corrected.applied };
 }
