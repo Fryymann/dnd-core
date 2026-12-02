@@ -7,7 +7,7 @@ import { htmlToText } from "../src/text.mjs";
 
 const FIXTURES = [
   ["Hollenjo", "hollenjo-2026-11-28"], ["Fryinious", "fryinious-2026-11-28"], ["Merriweather", "merriweather-2026-11-28"],
-  ["Bob", "bob-2026-11-08"], ["Toki", "toki-2026-11-08"], ["Bjorn", "bjorn-2026-11-08"], ["Dyp", "dyp-2026-11-08"], ["Tythus", "tythus-2026-07-25"],
+  ["Bob", "bob-2026-11-08"], ["Toki", "toki-2026-11-08"], ["Bjorn", "bjorn-2026-11-08"], ["Tythus", "tythus-2026-07-25"],
 ];
 const AT_WILL = /at will|without expending a spell slot|without using a spell slot/i;
 const STAT = { 1: "STR", 2: "DEX", 3: "CON", 4: "INT", 5: "WIS", 6: "CHA" };
