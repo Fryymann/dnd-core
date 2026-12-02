@@ -1,6 +1,6 @@
 {
   "name": "dnd-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "D&D Beyond export parser and character math shared by dnd-sheets and Brackenwall.",
   "type": "module",
   "license": "UNLICENSED",

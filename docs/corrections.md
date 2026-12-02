@@ -7,12 +7,16 @@ reads rules text and works out effects on its own.
 
 ## An entry
 
+The example is made up. Numberless bonuses such as Alert’s initiative, Aura of Protection and Divine Order are
+already read from the export (`ddb.scaledBonuses`), so they are not corrections; what the export cannot say, like a
+“minimum of +1”, is.
+
 ```js
 {
-  id: "alert-initiative",                         // unique, kebab-case
-  match: { db: "feats", ddbKey: "1088085227:1789101" },   // the definition the character must have
-  effect: { kind: "bonus", subType: "initiative", value: 4 },
-  rule: { source: "PHB 2024, Alert", text: "…the rule, quoted or paraphrased…" },
+  id: "example-do-not-copy",                    // unique, kebab-case
+  match: { db: "feats", ddbKey: "0:0" },   // the definition the character must have
+  effect: { kind: "bonus", subType: "stealth", value: 1 },
+  rule: { source: "Illustrative only", text: "…the rule, quoted or paraphrased…" },
   approvedBy: "Ian",
   approvedOn: "2026-12-01",
 }
