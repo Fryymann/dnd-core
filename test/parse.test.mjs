@@ -267,3 +267,12 @@ test("the three Brackenwall exports parse and report prepared flags as D&D Beyon
   assert.deepEqual(counts("fryinious-2026-11-28"), { spells: 14, prepared: 5 });
   assert.deepEqual(counts("merriweather-2026-11-28"), { spells: 5, prepared: 0 });
 });
+
+test("bonuses without a number are kept in scaledBonuses, not in bonuses", () => {
+  const f = parseExport(load("fryinious-2026-11-28")).ddb, b = parseExport(load("bob-2026-11-08")).ddb, t = parseExport(load("toki-2026-11-08")).ddb;
+  assert.ok(f.scaledBonuses.some((x) => x.subType === "arcana" && x.of === "WIS"));
+  assert.ok(f.scaledBonuses.some((x) => x.subType === "religion" && x.of === "WIS"));
+  assert.ok(b.scaledBonuses.some((x) => x.subType === "initiative" && x.of === "PROF"), "Alert");
+  assert.ok(t.scaledBonuses.some((x) => x.subType === "saving-throws" && x.of === "CHA"), "Aura of Protection");
+  for (const d of [f, b, t]) assert.ok(d.bonuses.every((x) => typeof x.value === "number"));
+});

@@ -105,3 +105,23 @@ export function trainingSplit(training) {
   }
   return out;
 }
+
+// ---- Bonuses D&D Beyond gives without a number ----
+// The parser keeps these in ddb.scaledBonuses: { subType, of: "PROF" | "STR".."CHA", src, componentId }. "PROF" is a
+// bonus equal to the proficiency bonus (Alert's initiative); an ability is a bonus equal to that ability's modifier
+// (Aura of Protection's saves, Divine Order: Thaumaturge's Arcana and Religion). D&D Beyond's modifier does not carry
+// a rule's "minimum of +1" (Aura of Protection, Thaumaturge); that belongs in a rules correction, not here.
+const modOf = (score) => Math.floor((score - 10) / 2);
+const scaledValue = (ddb, b) => (b.of === "PROF" ? ddb.prof : modOf((ddb.abilities || {})[b.of] ?? 10));
+const scaledParts = (ddb, lookup, subType) => (ddb.scaledBonuses || []).filter((b) => b.subType === subType)
+  .map((b) => ({ src: sourceName(ddb, lookup, b.componentId), v: scaledValue(ddb, b) }));
+
+// Numeric and scaled bonuses together, as [{ src, v }] with the scaled ones worked out from the current scores.
+export const allSaveBonuses = (ddb, lookup) => [...saveBonuses(ddb, lookup), ...scaledParts(ddb, lookup, "saving-throws")];
+export const allInitiativeBonuses = (ddb, lookup) => [...initiativeBonuses(ddb), ...scaledParts(ddb, lookup, "initiative")];
+// Bonuses to one skill's checks (and so its passive score): a bonus named for the skill, from an item or feat.
+export const skillBonuses = (ddb, lookup, skillName) => {
+  const sub = slugify(skillName);
+  const fixed = (ddb.bonuses || []).filter((b) => b.subType === sub).map((b) => ({ src: sourceName(ddb, lookup, b.componentId), v: b.value }));
+  return [...fixed, ...scaledParts(ddb, lookup, sub)];
+};

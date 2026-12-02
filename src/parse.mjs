@@ -262,6 +262,12 @@ export function parseExport(envelope) {
   };
   const masteries = profNames("weapon-mastery");
   const bonuses = by("bonus").filter((m) => typeof (m.fixedValue ?? m.value) === "number").map((m) => ({ subType: m.subType, value: m.fixedValue ?? m.value, src: m.friendlyTypeName || null, componentId: m.componentId }));
+  // Bonuses D&D Beyond gives without a number: bonusTypes [1] means "your proficiency bonus" (Alert's initiative), a
+  // statId means "that ability's modifier" (Aura of Protection's saves). Kept apart from `bonuses`, whose entries are
+  // all numbers that older consumers add up.
+  const scaledBonuses = by("bonus").filter((m) => typeof (m.fixedValue ?? m.value) !== "number")
+    .map((m) => ({ subType: m.subType, of: m.statId ? STAT[m.statId] : (m.bonusTypes || []).includes(1) ? "PROF" : null, src: m.friendlyTypeName || null, componentId: m.componentId }))
+    .filter((b) => b.of);
   // A restriction ("while in your Aura of Protection.") is kept as a note, since the defense applies only then.
   const defenseList = (type) => [...new Set(by(type).filter((m) => m.friendlySubtypeName)
     .map((m) => m.friendlySubtypeName + (m.restriction ? ` (${m.restriction.trim().replace(/\.$/, "")})` : "")))];
@@ -308,7 +314,7 @@ export function parseExport(envelope) {
       classLine: classes.map((k) => `${k.name} ${k.level}${k.subclass ? " (" + k.subclass + ")" : ""}`).join(" · "),
       xp: c.currentXp || 0, age: c.age ?? "", height: c.height ?? "", weight: c.weight ?? "", eyes: c.eyes ?? "", hair: c.hair ?? "", skin: c.skin ?? "", gender: c.gender ?? "", faith: c.faith ?? "",
     },
-    abilities, prof, classes, hp, speed, saveProf, skills, training, masteries, bonuses, senses, defenses, slots, pact,
+    abilities, prof, classes, hp, speed, saveProf, skills, training, masteries, bonuses, scaledBonuses, senses, defenses, slots, pact,
     spells: [...spells.values()], items, feats, features, lockedFeatures, creatures,
     background: background ? { key: background.ddbKey } : null,
     species: { key: sp.ddbKey },

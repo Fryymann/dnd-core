@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { parseExport } from "../src/parse.mjs";
 import {
   definitionLookup, spellcastingAbility, casterClasses, spellBonus, saveBonuses, initiativeBonuses, armorClass,
-  isPrepared, freeCasts, lockedFeatures, featureKind, trainingSplit,
+  isPrepared, freeCasts, lockedFeatures, featureKind, trainingSplit, allSaveBonuses, allInitiativeBonuses, skillBonuses,
 } from "../src/rules.mjs";
 
 const load = (n) => {
@@ -93,4 +93,23 @@ test("feature kind and training split", () => {
   assert.equal(featureKind({ db: "features", raw: {} }), "class");
   assert.deepEqual(trainingSplit({ proficiencies: ["Light Armor", "Shields", "Simple Weapons", "Thieves' Tools"], languages: ["Common"] }),
     { armor: ["Light Armor", "Shields"], weapons: ["Simple Weapons"], tools: ["Thieves' Tools"], languages: ["Common"] });
+});
+
+test("bonuses without a number: proficiency-bonus and ability-modifier bonuses are worked out from the character", () => {
+  const ddb = {
+    prof: 3, abilities: { CHA: 16, WIS: 14 },
+    feats: [{ key: "feat:1" }, { key: "feat:2" }],
+    bonuses: [], scaledBonuses: [
+      { subType: "initiative", of: "PROF", componentId: 1 },
+      { subType: "saving-throws", of: "CHA", componentId: 9 },
+      { subType: "arcana", of: "WIS", componentId: 2 },
+    ],
+  };
+  const lk = (k) => ({ "feat:1": { name: "Alert" }, "feat:2": { name: "Divine Order" } })[k] || null;
+  assert.deepEqual(allInitiativeBonuses(ddb, lk), [{ src: "Alert", v: 3 }]);
+  assert.deepEqual(allSaveBonuses(ddb, lk), [{ src: "Bonus", v: 3 }]);
+  assert.deepEqual(skillBonuses(ddb, lk, "Arcana"), [{ src: "Divine Order", v: 2 }]);
+  assert.deepEqual(skillBonuses(ddb, lk, "Religion"), []);
+  const fixed = { bonuses: [{ subType: "sleight-of-hand", value: 2, componentId: 1 }], feats: [{ key: "feat:1" }] };
+  assert.deepEqual(skillBonuses(fixed, lk, "Sleight of Hand"), [{ src: "Alert", v: 2 }]);
 });
