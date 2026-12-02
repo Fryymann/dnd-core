@@ -120,8 +120,9 @@ const scaledParts = (ddb, lookup, subType) => (ddb.scaledBonuses || []).filter((
 export const allSaveBonuses = (ddb, lookup) => [...saveBonuses(ddb, lookup), ...scaledParts(ddb, lookup, "saving-throws")];
 export const allInitiativeBonuses = (ddb, lookup) => [...initiativeBonuses(ddb), ...scaledParts(ddb, lookup, "initiative")];
 // Bonuses to one skill's checks (and so its passive score): a bonus named for the skill, from an item or feat.
-export const skillBonuses = (ddb, lookup, skillName) => {
+// { scaled: false } leaves out the numberless ones (a proficiency-bonus or ability-modifier bonus).
+export const skillBonuses = (ddb, lookup, skillName, { scaled = true } = {}) => {
   const sub = slugify(skillName);
   const fixed = (ddb.bonuses || []).filter((b) => b.subType === sub).map((b) => ({ src: sourceName(ddb, lookup, b.componentId), v: b.value }));
-  return [...fixed, ...scaledParts(ddb, lookup, sub)];
+  return scaled ? [...fixed, ...scaledParts(ddb, lookup, sub)] : fixed;
 };

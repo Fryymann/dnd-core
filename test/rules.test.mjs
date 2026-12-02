@@ -113,3 +113,9 @@ test("bonuses without a number: proficiency-bonus and ability-modifier bonuses a
   const fixed = { bonuses: [{ subType: "sleight-of-hand", value: 2, componentId: 1 }], feats: [{ key: "feat:1" }] };
   assert.deepEqual(skillBonuses(fixed, lk, "Sleight of Hand"), [{ src: "Alert", v: 2 }]);
 });
+
+test("skillBonuses can leave out the numberless ones", () => {
+  const ddb = { prof: 3, abilities: { WIS: 14 }, feats: [], bonuses: [{ subType: "arcana", value: 1, componentId: 1 }], scaledBonuses: [{ subType: "arcana", of: "WIS", componentId: 2 }] };
+  assert.equal(skillBonuses(ddb, () => null, "Arcana").length, 2);
+  assert.deepEqual(skillBonuses(ddb, () => null, "Arcana", { scaled: false }), [{ src: "Bonus", v: 1 }]);
+});

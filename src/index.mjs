@@ -10,3 +10,4 @@ export { allSaveBonuses, allInitiativeBonuses, skillBonuses } from "./rules.mjs"
 export { abilityMod, halfProf, profPart, saveTotal, skillTotal, passiveScore, initiativeTotal, spellSaveDC, spellAttack, armorClass as armorClassTotal } from "./math.mjs";
 export { CORRECTIONS, validateCorrections, applyCorrections } from "./corrections.mjs";
 export { characterView } from "./view.mjs";
+export { SKILLS, STAT } from "./parse.mjs";
